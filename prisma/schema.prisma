@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 用户模型
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String
+  role          Role      @default(VIEWER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime?
+  
+  // 关系
+  products      Product[]
+  cases         Case[]
+  news          News[]
+  techDocs      TechDoc[]
+  
+  @@map("users")
+}
+
+// 角色枚举
+enum Role {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+// 产品模型
+model Product {
+  id            String    @id @default(cuid())
+  name          String
+  slug          String    @unique
+  category      String
+  description   String
+  specifications Json     // 技术参数 JSON
+  price         Float?
+  images        String[]  // 图片URL数组
+  featured      Boolean   @default(false)
+  status        ProductStatus @default(ACTIVE)
+  order         Int       @default(0)
+  
+  // 关系
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@map("products")
+}
+
+// 产品状态枚举
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+// 案例模型
+model Case {
+  id            String    @id @default(cuid())
+  title         String
+  slug          String    @unique
+  industry      String
+  client        String
+  challenge     String
+  solution      String
+  result        String
+  images        String[]
+  featured      Boolean   @default(false)
+  order         Int       @default(0)
+  
+  // 关系
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@map("cases")
+}
+
+// 新闻模型
+model News {
+  id            String    @id @default(cuid())
+  title         String
+  slug          String    @unique
+  excerpt       String
+  content       String
+  category      String
+  author        String
+  coverImage    String?
+  images        String[]
+  featured      Boolean   @default(false)
+  published     Boolean   @default(false)
+  publishedAt   DateTime?
+  
+  // 关系
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@map("news")
+}
+
+// 技术文档模型
+model TechDoc {
+  id            String    @id @default(cuid())
+  title         String
+  slug          String    @unique
+  description   String
+  category      String
+  fileUrl       String
+  fileSize      String
+  downloads     Int       @default(0)
+  featured      Boolean   @default(false)
+  
+  // 关系
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@map("tech_docs")
+}
+
+// FAQ模型
+model FAQ {
+  id            String    @id @default(cuid())
+  question      String
+  answer        String
+  category      String
+  order         Int       @default(0)
+  
+  // 关系
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@map("faqs")
+}
+
+// 联系表单提交
+model ContactSubmission {
+  id            String    @id @default(cuid())
+  name          String
+  company       String?
+  email         String
+  phone         String
+  type          String
+  message       String
+  status        ContactStatus @default(PENDING)
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@map("contact_submissions")
+}
+
+// 联系状态枚举
+enum ContactStatus {
+  PENDING
+  PROCESSING
+  RESOLVED
+  ARCHIVED
+}
+
+// 网站设置
+model SiteSetting {
+  id            String    @id @default(cuid())
+  key           String    @unique
+  value         String
+  description   String?
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@map("site_settings")
+}
